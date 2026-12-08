@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>中国七天天气与穿搭布局图</title>
+<style>
+:root{font:14px/1.55 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:#182e35;background:#edf3f2;--muted:#50676c;--line:#dbe6e4;--dark:#164e50}*{box-sizing:border-box}body{margin:0}main{max-width:1500px;margin:auto;padding:26px 30px 44px}header,.bar,.head,.tools,.legend,.stats{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid #cbdcd8;padding-bottom:21px}h1{font-size:clamp(22px,3vw,36px);letter-spacing:-.04em;margin:0 0 5px}h2{font-size:18px;margin:0}h3{font-size:15px;margin:0 0 8px}p{margin:5px 0;color:var(--muted)}button,select,input{font:inherit;color:inherit;border:1px solid #c9d9d6;background:#fff;border-radius:9px;padding:7px 11px}button,select{cursor:pointer}button:hover{border-color:#367572}button:focus-visible,select:focus-visible{outline:3px solid #258d89;outline-offset:2px}button[aria-pressed=true],.primary{background:var(--dark);color:white;border-color:var(--dark)}button:disabled{opacity:.55;cursor:wait}.bar{margin:15px 0}.status{font-size:12px}.dates{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.dates button{padding:6px 3px}.dates small{display:block}.layout{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);gap:14px;margin-top:14px}.card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:17px;min-width:0}.grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));grid-template-rows:repeat(10,43px);gap:4px;margin:12px 0}.tile{padding:2px 0;line-height:1.15;border-color:transparent;border-radius:6px;font-weight:650;min-width:0;font-size:12px}.tile small{display:block;font-size:10px;font-weight:500;margin-top:4px}.tile[aria-pressed=true]{outline:2px solid #237872;outline-offset:1px}.tile.dim{opacity:.29}.legend{justify-content:flex-start;font-size:11px;color:var(--muted)}.legend span{padding:2px 6px;border-radius:4px}.stats{justify-content:flex-start;margin:9px 0;font-size:12px;color:var(--muted)}.temp{color:#13484a;font-size:31px;font-weight:750}.trend{display:block;width:100%;height:120px}.look{display:grid;grid-template-columns:90px 1fr;gap:10px;align-items:center;margin:8px 0}.look canvas{width:90px;height:86px;border-radius:9px}.look p{font-size:12px}.ops{margin:14px 0}.opsgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:9px}.opsgrid>div{border-radius:9px;background:#eef6f4;padding:10px}.scroll{overflow:auto;margin-top:12px}table{border-collapse:collapse;width:100%;min-width:970px;font-size:12px}th,td{padding:8px;text-align:left;border-bottom:1px solid var(--line)}th{background:#eaf3f1;white-space:nowrap}td:nth-child(n+3):nth-child(-n+9){white-space:nowrap;font-variant-numeric:tabular-nums}td.active{background:#e1f0ed}tbody tr:hover{background:#f5f9f8}td button{padding:2px 5px;font-size:12px}footer{margin-top:14px;font-size:12px}a{color:#165e62}details{max-width:100%}form{padding:8px 0}input{max-width:100%}.note{font-size:12px}.notice{min-height:1.5em;color:#943c23}body.expanded main{max-width:none;padding:15px}.chartkey{font-size:11px;color:#50676c}.chartkey b:first-child{color:#a84b2c}.chartkey b:last-child{color:#176d79}
+@media(max-width:850px){main{padding:15px 10px}.layout{grid-template-columns:1fr}.card{padding:11px}.grid{grid-template-rows:repeat(10,39px);gap:3px}.opsgrid{grid-template-columns:1fr}.tile{font-size:9px;white-space:nowrap}.tile small{font-size:8px;white-space:nowrap}.dates button{font-size:12px}}
+.grid{grid-template-rows:repeat(10,60px)}
+.tile small{margin-top:2px}
+.weather-label{display:block;margin-top:2px;font-size:.85em;color:inherit}
+@media(max-width:850px){.grid{grid-template-rows:repeat(10,52px)}}
+@media(max-width:600px){
+ main{padding:14px 12px max(28px,env(safe-area-inset-bottom))}
+ h1{font-size:clamp(20px,5.5vw,28px)}
+ .layout{grid-template-columns:minmax(0,1fr)}
+ .tools{width:100%;justify-content:flex-start;gap:6px}
+ .tools button,select,input{min-height:44px}
+ select,input{font-size:16px}
+ .dates{gap:3px}
+ .dates button{min-height:44px}
+ .grid{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:minmax(60px,auto);gap:5px}
+ .tile{grid-area:auto!important;font-size:12px}
+ .tile small{font-size:11px}
+}
+ .city-summary{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;margin-bottom:14px}
+.city-summary h2{font-size:clamp(17px,2vw,23px);line-height:1.3}
+.city-summary .note{margin:5px 0 0}
+.city-condition{display:flex;align-items:center;gap:6px;color:var(--dark);font-weight:700;font-size:clamp(14px,1.4vw,19px);max-width:155px;line-height:1.25}
+.city-condition svg{display:block;flex:none;width:clamp(38px,6vw,65px);height:auto;overflow:visible}
+.city-condition[data-weather="unknown"]{color:var(--muted);font-size:13px}
+.city-card .stats{display:block;margin:0 0 14px}
+.city-card .temp{display:block;font-size:clamp(27px,5vw,36px);line-height:1.2;font-variant-numeric:tabular-nums}
+.city-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:13px 0 0;padding:10px 0;border-block:1px solid var(--line)}
+.city-metrics div+div{border-inline-start:1px solid var(--line);padding-inline-start:9px}
+.city-metrics dt{font-size:12px}
+.city-metrics dd{margin:2px 0 0;color:#182e35;font-size:14px;font-weight:650;white-space:nowrap}
+.city-card .temp-change{display:block;margin-top:8px;color:var(--dark)}
+@media(max-width:600px){
+ .city-condition{max-width:116px}
+ .city-condition svg{width:46px}
+}
+</style>
+<main>
+<header><div><h1>中国七天天气与穿搭布局图</h1><p>兼顾日常穿搭与服装运营 · 34 个代表城市 · 北京时间</p></div><div class="tools"><button id="full">全屏</button><button id="png">导出 PNG</button><button id="excel">导出 Excel</button><button id="refresh" class="primary">刷新天气</button></div></header>
+<div class="bar"><div><strong id="range"></strong><p id="status" class="status" role="status"></p></div><label>区域 <select id="region"></select></label></div>
+<nav class="dates" id="dates" aria-label="预报日期"></nav>
+<div class="layout">
+<section class="card"><div class="head"><h2>全国气温布局</h2><span class="note" id="mapcount"></span></div><p class="note">代表城市最高 / 最低温度（°C） · 颜色按最低温度分档 · 点击查看城市</p><div id="map" class="grid"></div><div id="legend" class="legend"></div></section>
+<section class="card city-card"><div class="city-summary"><div><h2 id="city"></h2><p id="citydate" class="note"></p><p class="note"><a id="api-query" target="_blank" rel="noopener noreferrer">查询本城市的免费天气 API</a></p></div><div class="city-condition" id="city-condition"></div></div><div class="stats" id="stats"></div><p class="chartkey"><b>最高温</b> / <b>最低温</b> · 七天趋势</p><canvas id="trend" class="trend" role="img" aria-label="七天最高最低气温趋势"></canvas><div class="look"><canvas id="look" width="180" height="172" role="img" aria-label="当日服装搭配示意图"></canvas><div id="wear"></div></div></section>
+</div>
+<section class="card ops"><h2>直播运营与选品</h2><p id="opsnote" class="note"></p><div class="opsgrid" id="ops"></div></section>
+<section class="card"><h2>各省区市七天温度与穿搭</h2><p class="note">温度为最高 / 最低（°C），穿搭列随所选日期更新。点击省区市定位详情。</p><div class="scroll" tabindex="0" aria-label="可横向滚动的七天预报表"><table id="table"></table></div></section>
+<footer><p id="notice" class="notice" role="status"></p><p>预报来源 <a href="https://open-meteo.com/en/docs">Open-Meteo</a> · 空气质量模型 <a href="https://open-meteo.com/en/docs/air-quality-api">CAMS Global / Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。穿搭与选品为本页按预报推算。</p>
+<details><summary>数据设置与使用说明</summary><p>默认直连 Open-Meteo 免费天气接口，免注册、免密钥。联网打开即可自动取数，也可在城市详情中查看该城市的七天原始 JSON 预报。免费接口仅供非商用评估，无服务可用性保证。正式商用使用付费接口密钥或配置兼容 Open-Meteo JSON 格式的自建服务。多人共享时请由服务端保管密钥。密钥只在当前页面内存中使用，刷新页面后需重新输入。切换数据源会清除本页已显示的旧源数据。</p>
+<form id="settings"><label>接口模式 <select id="mode"><option value="free">非商用评估</option><option value="paid">付费接口</option><option value="custom">自建接口</option></select></label> <input id="key" aria-label="付费密钥" placeholder="付费 API 密钥" type="password" autocomplete="off" hidden> <input id="weatherURL" aria-label="自建天气接口" placeholder="天气接口完整 URL" hidden> <input id="airURL" aria-label="自建空气接口" placeholder="空气接口 URL（可选）" hidden> <button>应用并刷新</button></form>
+<p>页面打开时每 90 分钟检查更新，跨北京时间零点重算日期。免费接口按调用成本限流，每分钟 600、每小时 5,000、每日 10,000；本页一次全量天气请求实测成本为 34 次调用。失败时保留同源缓存中的重合日期，缺测显示「—」。空气质量为美标 AQI，取所选日期小时预报最大值，页面取今天起五天，超过预测范围或缺测时显示「—」。地图为位置示意，省级方块显示代表城市预报。PNG 导出当前地图及选中城市摘要，Excel 导出当前区域完整七天明细。</p></details></footer>
+</main>
+<script>
+'use strict';
+const regions=['东北','华北','西北','华东','华中','华南','西南','港澳台'];
+const cities=[
+['新疆','乌鲁木齐',43.83,87.62,1,3,2],['西藏','拉萨',29.65,91.12,2,6,6],['青海','西宁',36.62,101.78,3,5,2],
+['内蒙古','呼和浩特',40.84,111.75,5,2,1],['宁夏','银川',38.49,106.23,5,3,2],['甘肃','兰州',36.06,103.83,5,4,2],
+['黑龙江','哈尔滨',45.75,126.63,9,1,0],['吉林','长春',43.90,125.32,9,2,0],['辽宁','沈阳',41.81,123.43,9,3,0],
+['北京','北京',39.90,116.41,7,3,1],['天津','天津',39.13,117.20,8,3,1],['山西','太原',37.87,112.55,6,4,1],
+['河北','石家庄',38.04,114.51,7,4,1],['山东','济南',36.65,117.12,8,4,3],['陕西','西安',34.34,108.94,6,5,2],
+['河南','郑州',34.75,113.63,7,5,4],['江苏','南京',32.06,118.80,9,5,3],['四川','成都',30.57,104.07,5,6,6],
+['重庆','重庆',29.56,106.55,6,6,6],['湖北','武汉',30.59,114.30,7,6,4],['安徽','合肥',31.82,117.22,8,6,3],
+['浙江','杭州',30.27,120.15,9,6,3],['上海','上海',31.23,121.47,10,6,3],['贵州','贵阳',26.65,106.63,6,7,6],
+['湖南','长沙',28.23,112.94,7,7,4],['云南','昆明',25.04,102.71,5,8,6],['江西','南昌',28.68,115.86,8,8,3],
+['福建','福州',26.07,119.30,9,8,3],['台湾','台北',25.03,121.56,10,8,7],['广西','南宁',22.82,108.37,6,9,5],
+['澳门','澳门',22.20,113.55,7,9,7],['广东','广州',23.13,113.26,8,9,5],['香港','香港',22.32,114.17,9,9,7],
+['海南','海口',20.04,110.20,6,10,5]];
+const $=id=>document.getElementById(id);
+const tz='Asia/Shanghai', fmt=new Intl.DateTimeFormat('zh-CN',{timeZone:tz,dateStyle:'short',timeStyle:'short'});
+const dayKey=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:tz}).format(new Date());
+const short=d=>d.slice(5).replace('-','/');
+const stamp=n=>n?fmt.format(n):'—';
+const source=()=>config.mode==='free'?'Open-Meteo 免费天气 API / CAMS Global（CC BY 4.0）':config.mode==='custom'?'自建接口（'+new URL(config.weather).host+(config.air?' / '+new URL(config.air).host:'')+'）':'Open-Meteo / CAMS Global（CC BY 4.0）';
+const valid=Number.isFinite, num=(x,s='')=>valid(x)?Math.round(x)+s:'—';
+const pair=(w,separator=' / ')=>w?num(w.h)+separator+num(w.l):'—';
+const colors=['#dce6fb','#d8edf5','#dcefe2','#f9ebc9','#f9dcd2','#eef1f2'];
+const band=t=>!valid(t)?5:t<=-5?0:t<=0?1:t<8?2:t<15?3:4;
+const legend=['≤ −5°C','−5 至 0°C（不含 −5）','> 0 至 < 8°C','8 至 < 15°C','≥ 15°C','暂无数据'];
+const styles=[
+['厚羽绒服','羊毛打底＋保暖长裤','防风尼龙外层、羽绒、羊毛','厚羽绒服＋羊毛打底'],
+['羊毛大衣','中厚针织＋长裤','羊毛呢、细密斜纹棉','羊毛大衣＋针织'],
+['夹克','薄针织＋长裤','棉斜纹、薄抓绒','夹克＋薄针织'],
+['薄外套','衬衫＋轻便长裤','棉府绸、莱赛尔混纺','薄外套＋衬衫'],
+['轻薄上衣','透气长裤或半裙','亚麻混纺、轻薄棉','轻薄上衣＋透气下装']];
+let days=[], active='', city=3, filter=-1, busy=false, config={mode:'free'};
+const newState=()=>({weather:[],air:[],wt:0,at:0});
+let state=newState(), outcome='等待获取预报';
+let attempt=0;
+function cacheKey(){return 'china-weather-wear-v2:'+config.mode+':'+(config.weather||'')+':'+(config.air||'')}
+function load(){
+ try{const saved=JSON.parse(localStorage.getItem(cacheKey()));if(saved&&Array.isArray(saved.weather)&&Array.isArray(saved.air))state=saved}catch{}
+}
+function save(){try{localStorage.setItem(cacheKey(),JSON.stringify(state))}catch{}}
+function updateDays(){
+ const today=dayKey(), base=Date.parse(today+'T00:00:00Z');
+ days=Array.from({length:7},(_,i)=>new Date(base+i*86400000).toISOString().slice(0,10));
+ if(!days.includes(active))active=today;
+}
+const wAt=(i,d=active)=>state.weather[i]?.[d];
+const aAt=(i,d=active)=>state.air[i]?.[d];
+const weatherLabels={
+ 0:'晴天',1:'晴间多云',2:'多云',3:'阴天',45:'雾',48:'雾凇',
+ 51:'轻微毛毛雨',53:'毛毛雨',55:'较强毛毛雨',56:'轻微冻毛毛雨',57:'较强冻毛毛雨',
+ 61:'小雨',63:'中雨',65:'大雨',66:'小冻雨',67:'强冻雨',
+ 71:'小雪',73:'中雪',75:'大雪',77:'雪粒',80:'小阵雨',81:'中阵雨',82:'强阵雨',
+ 85:'小阵雪',86:'强阵雪',95:'雷阵雨',96:'雷阵雨伴小冰雹',97:'强雷暴',99:'雷阵雨伴强冰雹'
+};
+const weatherLabel=w=>weatherLabels[w?.code];
+const sunIcon='<circle cx="32" cy="32" r="12" fill="#ffd477" stroke="#d78b26"/><path d="M32 7v7m0 36v7M7 32h7m36 0h7M14 14l5 5m26 26 5 5m0-36-5 5M19 45l-5 5" stroke="#d78b26"/>';
+const cloudIcon='<path d="M17 42a9 9 0 0 1-1-18 14 14 0 0 1 26-3 11 11 0 1 1 4 21Z" fill="#e5eef3" stroke="#537886"/>';
+const weatherIcons={
+ sun:sunIcon,
+ partly:'<g transform="translate(-4 -8) scale(.83)">'+sunIcon+'</g><g transform="translate(12 11) scale(.85)">'+cloudIcon+'</g>',
+ cloud:cloudIcon,
+ fog:'<g transform="translate(0 -6)">'+cloudIcon+'</g><path d="M13 43h38m-31 7h24m-30 7h36" stroke="#789295"/>',
+ rain:cloudIcon+'<path d="m22 48-4 7m17-7-4 7m17-7-4 7" stroke="#3281a4"/>',
+ snow:cloudIcon+'<path d="M19 51h8m-4-4v8m5 3h8m-4-4v8m7-11h8m-4-4v8" stroke="#4683a5"/>',
+ storm:cloudIcon+'<path d="m34 39-9 12h9l-3 10 12-13h-9l4-9Z" fill="#ffd477" stroke="#be8124"/>',
+ unknown:'<path d="M19 32h26" stroke="#789295"/>'
+};
+function renderCityCondition(w){
+ const code=w?.code, name=weatherLabel(w);
+ const kind=!name?'unknown':code===0?'sun':code<=2?'partly':code===3?'cloud':code<=48?'fog':
+  code>=95?'storm':(code>=71&&code<=77)||code===85||code===86?'snow':'rain';
+ const condition=$('city-condition');
+ condition.dataset.weather=kind;
+ condition.innerHTML='<svg viewBox="0 0 64 64" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+weatherIcons[kind]+'</svg><span>'+(name||'暂无天气')+'</span>';
+}
+function weatherMarkup(w){
+ const label=weatherLabel(w);
+ return label?'<span class="weather-label">'+label+'</span>':'';
+}
+function outfit(w){
+ if(!valid(w?.h)||!valid(w?.l))return null;
+ const t=.65*w.l+.35*w.h-(w.wind>=35?3:0);
+ const ix=t<0?0:t<8?1:t<15?2:t<22?3:4;
+ const [item,layer,fabric,bundle]=styles[ix];
+ let extra=w.rain>=3?'，加防泼水外层':w.wind>=35?'，选防风外层':'';
+ if(w.h-w.l>=10)extra+='，早晚加层、午间可脱';
+ return {ix,item,bundle,fabric:fabric+(w.rain>=3?'；外层可选防泼水尼龙':''),out:item+'＋'+layer+extra,
+ inside:t<8?'供暖房间选薄针织＋长裤，室温偏低时加抓绒':t<19?'衬衫或薄针织＋长裤，室温偏低时加开衫':'透气上衣＋轻薄下装，空调房可加薄开衫'};
+}
+function shift(i,d){
+ const idx=days.indexOf(d), now=wAt(i,d), prior=idx>0?wAt(i,days[idx-1]):null;
+ if(!valid(now?.h)||!valid(prior?.h))return null;
+ return now.h-prior.h;
+}
+const shiftText=n=>valid(n)?(n>=0?'+':'')+n.toFixed(1)+'°C':'—';
+const visible=()=>cities.map((_,i)=>i).filter(i=>filter===-1||cities[i][6]===filter);
+function drawTrend(el=$('trend'), width=Math.max(200,el.clientWidth)){
+ const height=120, scale=devicePixelRatio||1;
+ el.width=width*scale;el.height=height*scale;
+ const ctx=el.getContext('2d');ctx.scale(scale,scale);
+ const series=days.map(d=>wAt(city,d)), values=series.flatMap(w=>[w?.h,w?.l]).filter(valid);
+ el.setAttribute('aria-label','七天气温趋势。'+days.map((d,i)=>short(d)+' '+pair(series[i])).join('，'));
+ ctx.font='11px sans-serif';ctx.fillStyle='#50676c';
+ if(!values.length){ctx.fillText('暂无可绘制的温度趋势',10,53);return}
+ const low=Math.min(...values)-2, high=Math.max(...values)+2, step=(width-52)/6;
+ const x=i=>26+i*step, y=t=>84-(t-low)/(high-low)*60;
+ ctx.fillStyle='#eef6f4';ctx.fillRect(x(days.indexOf(active))-11,12,22,79);
+ ctx.textAlign='center';
+ for(let i=0;i<7;i++){ctx.fillStyle='#50676c';ctx.fillText(short(days[i]),x(i),110)}
+ for(const [key,color,offset] of [['h','#a84b2c',-6],['l','#176d79',13]]){
+  ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=2;ctx.beginPath();
+  series.forEach((w,i)=>{if(valid(w?.[key])){if(i&&valid(series[i-1]?.[key]))ctx.lineTo(x(i),y(w[key]));else ctx.moveTo(x(i),y(w[key]))}});
+  ctx.stroke();series.forEach((w,i)=>{if(valid(w?.[key])){ctx.beginPath();ctx.arc(x(i),y(w[key]),2.5,0,Math.PI*2);ctx.fill();ctx.fillText(num(w[key])+'°',x(i),y(w[key])+offset)}});
+ }
+}
+function drawLook(o,canvas=$('look')){
+ const ctx=canvas.getContext('2d');ctx.fillStyle='#edf4f1';ctx.fillRect(0,0,180,172);
+ if(!o){canvas.setAttribute('aria-label','暂无服装建议');ctx.fillStyle='#50676c';ctx.font='19px sans-serif';ctx.textAlign='center';ctx.fillText('暂无建议',90,90);return}
+ const p=(pts,fill)=>{ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fillStyle=fill;ctx.fill()};
+ const tone=['#405a71','#846551','#4b766f','#b69565','#d1aa83'][o.ix];
+ p([[67,89],[112,89],[121,148],[99,148],[90,106],[82,148],[60,148]],'#384751');
+ const sleeve=o.ix===4?66:108;
+ p([[66,34],[79,29],[101,29],[114,34],[132,sleeve],[116,sleeve+4],[111,59],[112,91],[68,91],[69,59],[63,sleeve+4],[48,sleeve]],tone);
+ p([[79,29],[90,42],[101,29],[95,50],[85,50]],'#f0e1cd');
+ if(o.ix<4){ctx.strokeStyle='#f0e1cd';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(90,49);ctx.lineTo(90,90);ctx.stroke()}
+ if(o.ix===0){ctx.globalAlpha=.6;for(const y of [57,68,79]){ctx.beginPath();ctx.moveTo(71,y);ctx.lineTo(109,y);ctx.stroke()}ctx.globalAlpha=1}
+ p([[60,145],[82,145],[84,153],[54,153]],'#665e51');p([[99,145],[121,145],[126,153],[97,153]],'#665e51');
+ canvas.setAttribute('aria-label',o.bundle+'的服装示意图');
+}
+function render(){
+ updateDays();
+ $('range').textContent=days[0]+' — '+days[6];
+ const ids=visible(), w=wAt(city), a=aAt(city), o=outfit(w), c=cities[city];
+ const coverage=cities.filter((_,i)=>valid(wAt(i)?.h)&&valid(wAt(i)?.l)).length;
+ const stale=state.wt&&Date.now()-state.wt>=5400000;
+ $('status').textContent=source()+' · '+outcome+' · 天气获取 '+stamp(state.wt)+(stale?'（缓存已超过 90 分钟）':'')+' · 空气获取 '+stamp(state.at);
+ $('mapcount').textContent=coverage+' / 34 城有温度';
+ $('dates').innerHTML=days.map((d,i)=>'<button data-date="'+d+'" aria-pressed="'+(d===active)+'">'+short(d)+'<small>'+(i===0?'今天':'周'+'日一二三四五六'[new Date(d+'T00:00Z').getUTCDay()])+'</small></button>').join('');
+ $('map').innerHTML=cities.map(([name,place,,,col,row],i)=>{
+  const forecast=wAt(i);
+  return '<button class="tile '+(ids.includes(i)?'':'dim')+'" data-city="'+i+'" aria-label="'+name+' '+place+' '+pair(forecast)+' '+(weatherLabel(forecast)||'')+'" aria-pressed="'+(city===i)+'" style="grid-column:'+col+';grid-row:'+row+';'+(city===i?'':'background:'+colors[band(forecast?.l)])+'">'+name+'<small>'+pair(forecast,'/')+'</small>'+weatherMarkup(forecast)+'</button>';
+ }).join('');
+ const link=$('api-query');link.hidden=config.mode!=='free';if(!link.hidden)link.href=batchURL('weather',[c]);
+ $('city').textContent=c[0]+' · '+c[1];$('citydate').textContent=active+' · 北京时间';
+ const change=shift(city,active);
+ renderCityCondition(w);
+ $('stats').innerHTML='<strong class="temp">'+pair(w)+(w?' °C':'')+'</strong>'+
+  '<dl class="city-metrics"><div><dt>降水</dt><dd>'+num(w?.rain,' mm')+'</dd></div>'+
+  '<div><dt>最大风速</dt><dd>'+num(w?.wind,' km/h')+'</dd></div>'+
+  '<div><dt>美标 AQI</dt><dd>'+num(a)+'</dd></div></dl>'+
+  (valid(change)&&Math.abs(change)>=5?'<strong class="temp-change">'+(change<0?'降温':'升温')+' '+shiftText(change)+'</strong>':'');
+ $('wear').innerHTML=o?'<h3>'+o.bundle+'</h3><p><strong>室外</strong> '+o.out+'</p><p><strong>室内</strong> '+o.inside+'</p><p><strong>面料</strong> '+o.fabric+' · 搭配示意</p>':'<p>该日缺少完整温度，暂无法给出穿搭建议。</p>';
+ drawTrend();drawLook(o);
+ const counts=new Map(), alerts=[];
+ for(const i of ids){
+  const look=outfit(wAt(i)), delta=shift(i,active);
+  if(look)counts.set(look.item,(counts.get(look.item)||0)+1);
+  if(valid(delta)&&Math.abs(delta)>=5)alerts.push([cities[i][1],delta]);
+ }
+ const ranked=[...counts].sort((a,b)=>b[1]-a[1]);
+ alerts.sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]));
+ $('opsnote').textContent=(filter<0?'全国':regions[filter])+' · '+active+' · 各代表城市等权统计，选品依据为天气适穿性';
+ $('ops').innerHTML='<div><h3>区域主推品类</h3>'+(ranked.length?ranked.slice(0,3).map(([k,n])=>k+' · '+n+' 城').join('<br>'):'暂无足够数据')+'</div><div><h3>升降温提醒</h3>'+(alerts.length?alerts.map(([k,n])=>k+' '+shiftText(n)).join('，'):active===days[0]?'从预报第 2 天起与前一天比较':ranked.length?'暂无达到 5°C 的可比变化':'暂无可比数据')+'</div><div><h3>直播搭配与卖点</h3>'+(o?c[1]+'：'+o.bundle+'。演示内外层切换，讲解'+o.fabric+'。':'选中城市暂无可用搭配')+'</div>';
+ $('table').innerHTML='<thead><tr><th>省区市</th><th>代表城市</th>'+days.map(d=>'<th>'+short(d)+'</th>').join('')+'<th>室外穿搭</th><th>室内穿搭</th></tr></thead><tbody>'+ids.map(i=>{
+  const look=outfit(wAt(i));return '<tr><td><button data-city="'+i+'">'+cities[i][0]+'</button></td><td>'+cities[i][1]+'</td>'+days.map(d=>{
+   const forecast=wAt(i,d);
+   return '<td class="'+(d===active?'active':'')+'">'+pair(forecast)+weatherMarkup(forecast)+'</td>';
+  }).join('')+'<td>'+(look?.out||'—')+'</td><td>'+(look?.inside||'—')+'</td></tr>';
+ }).join('')+'</tbody>';
+}
+const dailyKeys=['temperature_2m_max','temperature_2m_min','precipitation_sum','wind_speed_10m_max','weather_code'];
+function endpoint(kind){
+ const air=kind==='air';
+ if(config.mode==='custom')return config[kind];
+ const name=air?'air-quality':'api';
+ return 'https://'+(config.mode==='paid'?'customer-':'')+name+'.open-meteo.com/v1/'+(air?'air-quality':'forecast');
+}
+function batchURL(kind,locations=cities){
+ const url=new URL(endpoint(kind)), p=url.searchParams, air=kind==='air';
+ p.set('latitude',locations.map(c=>c[2]).join(','));p.set('longitude',locations.map(c=>c[3]).join(','));
+ p.set('timezone',tz);p.set('forecast_days',air?'5':'7');
+ if(air){p.set('hourly','us_aqi');p.set('domains','cams_global')}
+ else p.set('daily',dailyKeys.join(','));
+ if(config.mode==='paid')p.set('apikey',config.key);
+ return url;
+}
+async function fetchBatch(kind){
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),18000);
+ let rows;
+ try{
+  const response=await fetch(batchURL(kind),{signal:controller.signal,cache:'no-store'});
+  if(!response.ok)throw Error('HTTP '+response.status);
+  rows=await response.json();
+ }finally{
+  clearTimeout(timeout);
+ }
+ if(!Array.isArray(rows)||rows.length!==cities.length)throw Error('城市覆盖不完整');
+ const air=kind==='air';
+ const result=rows.map((row,i)=>{
+  if(!row||Math.abs(row.latitude-cities[i][2])>.8||Math.abs(row.longitude-cities[i][3])>.8||row.utc_offset_seconds!==28800)return {};
+  const data=air?row.hourly:row.daily, result={};
+  if(!Array.isArray(data?.time))return result;
+  data.time.forEach((time,j)=>{
+   if(typeof time!=='string')return;
+   if(air){
+    const a=data.us_aqi?.[j], date=time.slice(0,10);
+    if(valid(a))result[date]=Math.max(result[date]??0,a);
+   }else{
+    const [h,l,rain,wind,code]=dailyKeys.map(key=>valid(data[key]?.[j])?data[key][j]:null);
+    if([h,l,rain,wind,code].some(valid))result[time]={h,l,rain,wind,code};
+   }
+  });
+  return result;
+ });
+ if(result.every(row=>!Object.keys(row).length))throw Error('未返回有效数据');
+ return result;
+}
+async function refresh(){
+ if(busy)return;
+ busy=true;attempt=Date.now();$('refresh').disabled=true;
+ outcome='正在获取预报';render();
+ const kinds=endpoint('air')?['weather','air']:['weather'];
+ const replies=await Promise.allSettled(kinds.map(fetchBatch));
+ const names={weather:'天气',air:'空气质量'};
+ outcome=replies.map((reply,i)=>{
+  const kind=kinds[i];
+  if(reply.status==='fulfilled'){
+   state[kind]=reply.value;state[kind==='weather'?'wt':'at']=Date.now();
+   if(kind==='weather')state.hasWeatherCodes=true;
+   return names[kind]+'已更新';
+  }
+  return names[kind]+'获取失败'+(/HTTP \d+/.test(reply.reason?.message)?'（'+reply.reason.message+'）':'')+'，'+(state[kind].length?'保留同源缓存':'暂无数据');
+ }).join(' · ');
+ if(kinds.length===1)outcome+=' · 空气质量接口未配置';
+ save();busy=false;$('refresh').disabled=false;render();
+}
+$('region').innerHTML='<option value="-1">全国</option>'+regions.map((r,i)=>'<option value="'+i+'">'+r+'</option>').join('');
+$('region').onchange=()=>{
+ filter=Number($('region').value);
+ if(!visible().includes(city))city=visible()[0];
+ render();
+};
+$('dates').onclick=e=>{
+ const button=e.target.closest('[data-date]');if(!button)return;
+ active=button.dataset.date;render();$('dates').querySelector('[aria-pressed=true]').focus();
+};
+function choose(e){
+ const button=e.target.closest('[data-city]');if(!button)return;
+ city=Number(button.dataset.city);
+ if(!visible().includes(city)){filter=cities[city][6];$('region').value=filter}
+ render();
+ if(e.currentTarget===$('table'))$('city').scrollIntoView({block:'center'});
+ $('map').querySelector('[aria-pressed=true]').focus({preventScroll:true});
+}
+$('map').onclick=choose;$('table').onclick=choose;
+$('legend').innerHTML=legend.map((label,i)=>'<span style="background:'+colors[i]+'">'+label+'</span>').join('');
+$('refresh').onclick=refresh;
+$('mode').onchange=()=>{
+ const mode=$('mode').value;
+ $('key').hidden=mode!=='paid';$('weatherURL').hidden=$('airURL').hidden=mode!=='custom';
+};
+function checkedURL(value){
+ const url=new URL(value);
+ if(url.protocol!=='https:'||url.username||url.password)throw Error();
+ return url.href;
+}
+$('settings').onsubmit=e=>{
+ e.preventDefault();
+ if(busy){$('notice').textContent='请等待当前刷新完成后再应用设置。';return}
+ const mode=$('mode').value, next={mode};
+ if(mode==='paid'){
+  next.key=$('key').value.trim();
+  if(!next.key){$('notice').textContent='请输入付费接口密钥。';return}
+ }
+ if(mode==='custom'){
+  try{
+   next.weather=checkedURL($('weatherURL').value.trim());
+   if($('airURL').value.trim())next.air=checkedURL($('airURL').value.trim());
+  }catch{$('notice').textContent='请输入可跨域访问的 HTTPS 接口完整地址。';return}
+ }
+ $('notice').textContent='';$('key').value='';config=next;state=newState();load();refresh();
+};
+$('full').onclick=async()=>{
+ if(document.body.classList.contains('expanded')){document.body.classList.remove('expanded');$('full').textContent='全屏';$('notice').textContent='';drawTrend();return}
+ try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
+ catch{document.body.classList.add('expanded');$('full').textContent='退出展开';$('notice').textContent='浏览器全屏不可用，已展开看板。';drawTrend()}
+};
+document.addEventListener('fullscreenchange',()=>{$('full').textContent=document.fullscreenElement?'退出全屏':'全屏';drawTrend()});
+function download(blob,name){
+ const url=URL.createObjectURL(blob), a=document.createElement('a');
+ a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+$('png').onclick=()=>{
+ const canvas=document.createElement('canvas');canvas.width=1800;canvas.height=1250;
+ const ctx=canvas.getContext('2d');ctx.scale(2,2);
+ ctx.fillStyle='#edf3f2';ctx.fillRect(0,0,900,625);
+ function label(str,x,y,size=14,color='#182e35'){
+  ctx.fillStyle=color;ctx.font=size+'px "PingFang SC","Microsoft YaHei",sans-serif';ctx.fillText(str,x,y);
+ }
+ label(document.title,24,43,25);label(active+' · 北京时间 · '+(filter<0?'全国':regions[filter]),25,69);
+ ctx.fillStyle='#fff';ctx.fillRect(22,86,574,466);ctx.fillRect(611,86,266,466);
+ label('全国气温布局 · 最高 / 最低 °C',35,111);
+ cities.forEach(([name,,,,col,row],i)=>{
+  const w=wAt(i), x=34+(col-1)*55,y=124+(row-1)*38;
+  ctx.globalAlpha=visible().includes(i)?1:.35;
+  ctx.fillStyle=i===city?'#164e50':colors[band(w?.l)];ctx.fillRect(x,y,51,34);
+  label(name,x+4,y+13,11,i===city?'white':undefined);label(pair(w),x+4,y+27,10,i===city?'white':undefined);ctx.globalAlpha=1;
+ });
+ let legendX=35;
+ legend.forEach((name,i)=>{ctx.fillStyle=colors[i];ctx.fillRect(legendX,515,10,10);label(name,legendX+13,524,10);legendX+=ctx.measureText(name).width+24});
+ const c=cities[city],w=wAt(city),o=outfit(w);
+ label(c[0]+' · '+c[1],624,116,17);label(pair(w)+' °C · 美标 AQI '+num(aAt(city)),624,139,14);
+ label(weatherLabel(w)||'天气状况暂无数据',624,158,13);
+ ctx.drawImage($('trend'),623,165,240,95);ctx.drawImage($('look'),624,269,92,88);
+ let y=380;
+ for(const line of o?['室外  '+o.out,'室内  '+o.inside,'面料  '+o.fabric]:['暂无可用穿搭']){
+  for(let i=0;i<line.length;i+=17){label(line.slice(i,i+17),624,y,13);y+=18} y+=5;
+ }
+ label('来源 '+source()+' · 天气获取 '+stamp(state.wt)+' · 空气获取 '+stamp(state.at),25,580,12);
+ label(outcome,25,602,11);
+ canvas.toBlob(blob=>{if(blob)download(blob,'中国天气穿搭_'+active+'.png');else $('notice').textContent='当前浏览器无法生成 PNG。'},'image/png');
+};
+const encoder=new TextEncoder();
+function zip(files){
+ const blocks=[], dirs=[];let offset=0, dirSize=0;
+ const bytes=n=>{const b=new Uint8Array(n);return [b,new DataView(b.buffer)]};
+ const crc32=data=>{
+  let crc=0xffffffff;
+  for(const byte of data){crc^=byte;for(let bit=0;bit<8;bit++)crc=(crc>>>1)^((crc&1)?0xedb88320:0)}
+  return (crc^0xffffffff)>>>0;
+ };
+ for(const [name,data] of Object.entries(files)){
+  const filename=encoder.encode(name), payload=typeof data==="string"?encoder.encode(data):data, crc=crc32(payload);
+  const [local,l]=bytes(30),[central,c]=bytes(46);
+  l.setUint32(0,0x04034b50,true);l.setUint16(4,20,true);l.setUint16(12,33,true);l.setUint32(14,crc,true);
+  l.setUint32(18,payload.length,true);l.setUint32(22,payload.length,true);l.setUint16(26,filename.length,true);
+  c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(14,33,true);c.setUint32(16,crc,true);
+  c.setUint32(20,payload.length,true);c.setUint32(24,payload.length,true);c.setUint16(28,filename.length,true);c.setUint32(42,offset,true);
+  blocks.push(local,filename,payload);dirs.push(central,filename);
+  offset+=30+filename.length+payload.length;dirSize+=46+filename.length;
+ }
+ const [end,e]=bytes(22), count=Object.keys(files).length;
+ e.setUint32(0,0x06054b50,true);e.setUint16(8,count,true);e.setUint16(10,count,true);e.setUint32(12,dirSize,true);e.setUint32(16,offset,true);
+ return new Blob([...blocks,...dirs,end],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+const xlsxHeader='<?xml version="1.0" encoding="UTF-8"?>';
+const sheetNS='http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+const officeRel='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+const packageRel='http://schemas.openxmlformats.org/package/2006/relationships';
+const drawingNS='http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing';
+const chartNS='http://schemas.openxmlformats.org/drawingml/2006/chart';
+const artNS='http://schemas.openxmlformats.org/drawingml/2006/main';
+const xmlEscape=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const columnName=index=>String.fromCharCode(65+index);
+const cell=(value,style=0)=>({value,style});
+function worksheet(rows,{widths,heights=[],merges=[],filterRange='',links=[],drawing=false}){
+ const rowXml=rows.map((row,i)=>{
+  const cells=row.map((entry,j)=>{
+   if(entry?.value==null)return '';
+   const {value,style}=entry;
+   const attrs=' r="'+columnName(j)+(i+1)+'" s="'+style+'"';
+   return valid(value)?'<c'+attrs+'><v>'+value+'</v></c>':
+    '<c'+attrs+' t="inlineStr"><is><t xml:space="preserve">'+xmlEscape(value)+'</t></is></c>';
+  }).join('');
+  return '<row r="'+(i+1)+'"'+(heights[i]?' ht="'+heights[i]+'" customHeight="1"':'')+'>'+cells+'</row>';
+ }).join('');
+ const cols=widths.map((width,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+width+'" customWidth="1"/>').join('');
+ return xlsxHeader+'<worksheet xmlns="'+sheetNS+'" xmlns:r="'+officeRel+'"><sheetViews><sheetView showGridLines="0" zoomScale="'+(drawing?85:100)+'" workbookViewId="0">'+
+  (filterRange?'<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>':'')+'</sheetView></sheetViews>'+
+  '<cols>'+cols+'</cols><sheetData>'+rowXml+'</sheetData>'+
+  (filterRange?'<autoFilter ref="'+filterRange+'"/>':'')+
+  (merges.length?'<mergeCells count="'+merges.length+'">'+merges.map(ref=>'<mergeCell ref="'+ref+'"/>').join('')+'</mergeCells>':'')+
+  (links.length?'<hyperlinks>'+links.map(([ref,target])=>'<hyperlink ref="'+ref+'" location="'+xmlEscape(target)+'"/>').join('')+'</hyperlinks>':'')+
+  (drawing?'<drawing r:id="rId1"/>':'')+'</worksheet>';
+}
+function workbookStyles(){
+ const fills=['164E50','EAF4F1','F3F7F7','D9EDEA',...colors.map(color=>color.slice(1).toUpperCase())];
+ const fonts=[[11,'182E35',false],[23,'FFFFFF',true],[11,'FFFFFF',true],[11,'164E50',true],[23,'164E50',true]];
+ const formats=[[0,0,'left'],[1,2,'left'],[2,2,'left',1],[3,3,'left',1],[0,4,'left',1],[3,5,'center',1],
+  ...colors.map((_,i)=>[0,i+6,'center',1]),[0,0,'center',1],[2,2,'center',2],[4,3,'left',1]];
+ const border=(style,color)=>'<border>'+['left','right','top','bottom'].map(edge=>'<'+edge+' style="'+style+'"><color rgb="FF'+color+'"/></'+edge+'>').join('')+'<diagonal/></border>';
+ return xlsxHeader+'<styleSheet xmlns="'+sheetNS+'"><fonts count="'+fonts.length+'">'+
+  fonts.map(([size,color,bold])=>'<font>'+(bold?'<b/>':'')+'<sz val="'+size+'"/><color rgb="FF'+color+'"/><name val="Microsoft YaHei"/></font>').join('')+
+  '</fonts><fills count="'+(fills.length+2)+'"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'+
+  fills.map(color=>'<fill><patternFill patternType="solid"><fgColor rgb="FF'+color+'"/><bgColor indexed="64"/></patternFill></fill>').join('')+
+  '</fills><borders count="3"><border><left/><right/><top/><bottom/><diagonal/></border>'+border('thin','CADBD7')+border('medium','438985')+'</borders>'+
+  '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'+
+  '<cellXfs count="'+formats.length+'">'+formats.map(([font,fill,align,borderId=0])=>'<xf numFmtId="0" fontId="'+font+'" fillId="'+fill+'" borderId="'+borderId+'" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="'+align+'" vertical="center" wrapText="1" indent="'+(align==='left'?1:0)+'"/></xf>').join('')+
+  '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+}
+const forecastSheetName=(index,date)=>cities[index][1]+' '+date.slice(5);
+const forecastSheetTarget=(index,date)=>"'"+forecastSheetName(index,date).replaceAll("'","''")+"'!A1";
+const forecastText=w=>[weatherLabel(w),pair(w)].filter(Boolean).join('\n');
+const weatherSymbol=code=>{
+ if(!weatherLabels[code])return '';
+ if(code<2)return '☀ ';
+ if(code<=3)return '☁ ';
+ if(code<=48)return '≋ ';
+ if(code>=95)return 'ϟ ';
+ if((code>=71&&code<=77)||code>=85)return '❄ ';
+ return '☂ ';
+};
+function opsSummary(area,d){
+ const counts=new Map(), alerts=[];
+ cities.forEach((c,i)=>{
+  if(area&&c[6]!==area-1)return;
+  const look=outfit(wAt(i,d)), delta=shift(i,d);
+  if(look)counts.set(look.item,(counts.get(look.item)||0)+1);
+  if(valid(delta)&&Math.abs(delta)>=5)alerts.push([c[1],delta]);
+ });
+ return [
+  [...counts].sort((a,b)=>b[1]-a[1]).slice(0,3).map(([name,n])=>name+' · '+n+' 城').join('  |  ')||'暂无足够数据',
+  alerts.sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).map(([name,n])=>name+' '+shiftText(n)).join('，')||
+   (d===days[0]?'从预报第 2 天起与前一天比较':counts.size?'暂无达到 5°C 的可比变化':'暂无可比数据')
+ ];
+}
+function dashboardSheet(index,date,summary,visibleCities){
+ const rows=[],heights=[],merges=[],links=[];
+ function put(row,start,end,value,style){
+  const cells=rows[row-1]??(rows[row-1]=[]);
+  cells[start]=cell(value,style);
+  if(start!==end)merges.push(columnName(start)+row+':'+columnName(end)+row);
+ }
+ const full=(row,value,style,height)=>{put(row,0,17,value,style);heights[row-1]=height};
+ const [province,place]=cities[index], w=wAt(index,date), look=outfit(w), delta=shift(index,date);
+ full(1,document.title,1,38);
+ full(2,'北京时间 '+date+'  |  '+(filter<0?'全国':regions[filter])+'  |  '+days[0]+' 至 '+days[6]+'  |  点击日期或城市卡片切换',3,28);
+ days.forEach((d,i)=>{
+  put(3,i*2,i*2+1,short(d)+(d===date?'  ·  所选日期':''),d===date?13:5);
+  if(d!==date)links.push([columnName(i*2)+'3',forecastSheetTarget(index,d)]);
+ });
+ heights[2]=23;
+ put(4,0,9,'全国气温布局  ·  最高 / 最低 °C',2);
+ put(4,11,14,province+' · '+place,2);
+ put(4,15,17,weatherSymbol(w?.code)+(weatherLabel(w)||'暂无天气'),5);
+ heights[3]=29;
+ put(5,11,17,pair(w)+(w?' °C':''),14);
+ put(6,11,17,'降水 '+num(w?.rain,' mm')+'  |  最大风速 '+num(w?.wind,' km/h')+'  |  美标 AQI '+num(aAt(index,date)),4);
+ put(7,11,17,'七天气温趋势  ·  最高温 / 最低温'+(valid(delta)&&Math.abs(delta)>=5?'  |  '+shiftText(delta):''),3);
+ for(let row=5;row<=14;row++){
+  heights[row-1]=47;
+  rows[row-1]??=[];
+ }
+ cities.forEach(([label,,,,col,row],i)=>{
+  const forecast=wAt(i,date), r=row+4, j=col-1;
+  put(r,j,j,label+'\n'+forecastText(forecast),index===i?13:visibleCities.has(i)?6+band(forecast?.l):11);
+  if(i!==index)links.push([columnName(j)+r,forecastSheetTarget(i,date)]);
+ });
+ put(15,0,9,legend.join('  |  '),4);
+ heights[14]=24;
+ put(12,13,17,look?.bundle||'暂无穿搭建议',3);
+ put(13,13,17,'室外  '+(look?.out||'—'),4);
+ put(14,13,17,'室内  '+(look?.inside||'—'),4);
+ put(15,13,17,'面料  '+(look?.fabric||'—'),4);
+ heights[14]=31;
+ full(16,'直播运营与选品',2,25);
+ full(17,'区域主推品类  |  '+summary[0],4,30);
+ full(18,'升降温提醒  |  '+summary[1],4,48);
+ full(19,'直播搭配与卖点  |  '+(look?place+'：'+look.bundle+'。演示内外层切换，讲解'+look.fabric+'。':'暂无建议'),4,34);
+ full(20,'各省区市七天预报与穿搭',2,25);
+ const columnGroups=[[0,0],[1,1],[2,2],[3,3],[4,4],[5,5],[6,6],[7,7],[8,8],[9,12],[13,17]];
+ function tableRow(row,values,header=false){
+  values.forEach((value,j)=>{
+   const [left,right]=columnGroups[j];
+   put(row,left,right,value,header?days[j-2]===date?13:2:days[j-2]===date?5:j>=9?4:12);
+  });
+  heights[row-1]=header?27:56;
+ }
+ tableRow(21,['省区市','代表城市',...days.map(short),'室外穿搭','室内穿搭'],true);
+ let row=22;
+ for(const i of visibleCities){
+  const cityLook=outfit(wAt(i,date));
+  tableRow(row++,[cities[i][0],cities[i][1],...days.map(d=>forecastText(wAt(i,d))),cityLook?.out||'—',cityLook?.inside||'—']);
+ }
+ full(row++,'数据来源  '+source()+'  |  天气获取  '+stamp(state.wt)+'  |  空气质量获取  '+stamp(state.at),4,28);
+ full(row,'日期与城市可直接切换。区域按导出时网页的选择保存。',4,26);
+ return worksheet(rows,{widths:[12,12,12,12,12,12,12,12,12,12,3,12,10,11,11,11,11,11],heights,merges,links,drawing:true});
+}
+function trendChart(index){
+ const points=values=>values.map((value,i)=>value==null?'':'<c:pt idx="'+i+'"><c:v>'+xmlEscape(value)+'</c:v></c:pt>').join('');
+ const series=[['最高温','h','A84B2C'],['最低温','l','176D79']].map(([label,key,color],i)=>
+  '<c:ser><c:idx val="'+i+'"/><c:order val="'+i+'"/><c:tx><c:v>'+label+'</c:v></c:tx>'+
+  '<c:spPr><a:ln w="28575"><a:solidFill><a:srgbClr val="'+color+'"/></a:solidFill></a:ln></c:spPr>'+
+  '<c:marker><c:symbol val="circle"/><c:size val="5"/></c:marker>'+
+  '<c:cat><c:strLit><c:ptCount val="7"/>'+points(days.map(short))+'</c:strLit></c:cat>'+
+  '<c:val><c:numLit><c:formatCode>0</c:formatCode><c:ptCount val="7"/>'+points(days.map(d=>wAt(index,d)?.[key]))+'</c:numLit></c:val></c:ser>').join('');
+ return xlsxHeader+'<c:chartSpace xmlns:c="'+chartNS+'" xmlns:a="'+artNS+'"><c:chart><c:plotArea><c:layout/>'+
+  '<c:lineChart><c:grouping val="standard"/>'+series+'<c:axId val="10"/><c:axId val="20"/></c:lineChart>'+
+  '<c:catAx><c:axId val="10"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:axPos val="b"/><c:crossAx val="20"/><c:crosses val="autoZero"/></c:catAx>'+
+  '<c:valAx><c:axId val="20"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:axPos val="l"/><c:majorGridlines/><c:crossAx val="10"/><c:crosses val="autoZero"/></c:valAx>'+
+  '</c:plotArea><c:legend><c:legendPos val="b"/></c:legend><c:plotVisOnly val="1"/><c:dispBlanksAs val="gap"/></c:chart></c:chartSpace>';
+}
+function dashboardDrawing(){
+ const mark=(tag,col,row,x,y)=>'<xdr:'+tag+'><xdr:col>'+col+'</xdr:col><xdr:colOff>'+x+'</xdr:colOff><xdr:row>'+row+'</xdr:row><xdr:rowOff>'+y+'</xdr:rowOff></xdr:'+tag+'>';
+ return xlsxHeader+'<xdr:wsDr xmlns:xdr="'+drawingNS+'" xmlns:a="'+artNS+'" xmlns:r="'+officeRel+'" xmlns:c="'+chartNS+'">'+
+  '<xdr:twoCellAnchor>'+mark('from',11,7,45000,25000)+mark('to',17,10,620000,250000)+
+  '<xdr:graphicFrame><xdr:nvGraphicFramePr><xdr:cNvPr id="1" name="七天气温趋势"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr>'+
+  '<xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm><a:graphic><a:graphicData uri="'+chartNS+'"><c:chart r:id="rId1"/></a:graphicData></a:graphic>'+
+  '</xdr:graphicFrame><xdr:clientData/></xdr:twoCellAnchor>'+
+  '<xdr:twoCellAnchor>'+mark('from',11,11,40000,50000)+mark('to',12,13,440000,160000)+
+  '<xdr:pic><xdr:nvPicPr><xdr:cNvPr id="2" name="穿搭示意"/><xdr:cNvPicPr/></xdr:nvPicPr>'+
+  '<xdr:blipFill><a:blip r:embed="rId2"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill>'+
+  '<xdr:spPr><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:twoCellAnchor></xdr:wsDr>';
+}
+function workbook(){
+ const ids=[city,...cities.map((_,i)=>i).filter(i=>i!==city)];
+ const dateOrder=[active,...days.filter(d=>d!==active)];
+ const dashboards=dateOrder.flatMap(date=>ids.map(index=>({index,date})));
+ const detailId=dashboards.length+1;
+ const idsInRegion=new Set(visible());
+ const summaries=new Map(days.map(date=>[date,opsSummary(filter+1,date)]));
+ const rows=[['省区市','代表城市','区域','北京时间日期','最高°C','最低°C','降水mm','最大风速km/h','美标AQI（日内小时最大值）','最高温较前日变化°C','室外穿搭','室内穿搭','面料','直播搭配','天气状况'].map(value=>cell(value,2))];
+ for(const [i,c] of cities.entries())for(const d of days){
+  const w=wAt(i,d),o=outfit(w);
+  rows.push([c[0],c[1],regions[c[6]],d,w?.h,w?.l,w?.rain,w?.wind,aAt(i,d),shift(i,d),o?.out,o?.inside,o?.fabric,o?.bundle,weatherLabel(w)].map(value=>cell(value)));
+ }
+ const relation=(id,type,target)=>'<Relationship Id="rId'+id+'" Type="'+officeRel+'/'+type+'" Target="'+target+'"/>';
+ const relationships=(...entries)=>xlsxHeader+'<Relationships xmlns="'+packageRel+'">'+entries.join('')+'</Relationships>';
+ const contentType=(path,type)=>'<Override PartName="/xl/'+path+'" ContentType="application/vnd.openxmlformats-officedocument.'+type+'+xml"/>';
+ const sheetNames=[...dashboards.map(({index,date})=>forecastSheetName(index,date)),'七天预报明细'];
+ const files={
+  '[Content_Types].xml':xlsxHeader+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'+
+   '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="png" ContentType="image/png"/>'+
+   contentType('workbook.xml','spreadsheetml.sheet.main')+contentType('styles.xml','spreadsheetml.styles')+
+   sheetNames.map((_,i)=>contentType('worksheets/sheet'+(i+1)+'.xml','spreadsheetml.worksheet')).join('')+
+   dashboards.map((_,i)=>contentType('drawings/drawing'+(i+1)+'.xml','drawing')).join('')+
+   ids.map(index=>contentType('charts/chart'+(index+1)+'.xml','drawingml.chart')).join('')+'</Types>',
+  '_rels/.rels':relationships(relation(1,'officeDocument','xl/workbook.xml')),
+  'xl/workbook.xml':xlsxHeader+'<workbook xmlns="'+sheetNS+'" xmlns:r="'+officeRel+'"><sheets>'+
+   sheetNames.map((name,i)=>'<sheet name="'+xmlEscape(name)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets></workbook>',
+  'xl/_rels/workbook.xml.rels':relationships(...sheetNames.map((_,i)=>relation(i+1,'worksheet','worksheets/sheet'+(i+1)+'.xml')),relation(detailId+1,'styles','styles.xml')),
+  'xl/styles.xml':workbookStyles()
+ };
+ files['xl/worksheets/sheet'+detailId+'.xml']=worksheet(rows,{widths:[14,16,12,16,12,12,14,16,22,22,42,42,42,42,22],
+  heights:[35,...rows.slice(1).map(()=>36)],filterRange:'A1:O'+rows.length});
+ const image=document.createElement('canvas');
+ image.width=180;image.height=172;
+ const outfitImages=new Map();
+ for(const index of ids)files['xl/charts/chart'+(index+1)+'.xml']=trendChart(index);
+ dashboards.forEach(({index,date},i)=>{
+  const n=i+1,look=outfit(wAt(index,date)),kind=look?.ix??'empty';
+  if(!outfitImages.has(kind)){
+   drawLook(look,image);
+   const bytes=Uint8Array.from(atob(image.toDataURL('image/png').split(',')[1]),char=>char.charCodeAt(0));
+   files['xl/media/outfit'+kind+'.png']=bytes;
+   outfitImages.set(kind,true);
+  }
+  files['xl/worksheets/sheet'+n+'.xml']=dashboardSheet(index,date,summaries.get(date),idsInRegion);
+  files['xl/worksheets/_rels/sheet'+n+'.xml.rels']=relationships(relation(1,'drawing','../drawings/drawing'+n+'.xml'));
+  files['xl/drawings/drawing'+n+'.xml']=dashboardDrawing();
+  files['xl/drawings/_rels/drawing'+n+'.xml.rels']=relationships(relation(1,'chart','../charts/chart'+(index+1)+'.xml'),relation(2,'image','../media/outfit'+kind+'.png'));
+ });
+ return zip(files);
+}
+$('excel').onclick=()=>download(workbook(),'中国天气穿搭_'+active+'.xlsx');
+load();if(state.wt)outcome='已载入缓存';
+render();
+const tick=()=>{
+ const changed=days[0]!==dayKey();
+ if(changed)render();
+ if(changed||Date.now()-Math.max(attempt,state.wt)>=5400000)refresh();
+};
+if(!state.hasWeatherCodes||!state.wt||Date.now()-state.wt>=5400000||!state.weather.some(row=>row?.[days[6]]))refresh();
+setInterval(tick,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+window.addEventListener('resize',()=>drawTrend());
+</script>
+</html>
